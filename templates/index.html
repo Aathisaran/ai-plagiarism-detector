@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free AI Detector & Plagiarism Checker | ZeroGPT Alternative</title>
+    <meta name="description" content="Free online AI content detector and plagiarism checker. Detect ChatGPT, GPT-4, and Claude generated text with sentence-level highlights, perplexity, and burstiness scores.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Inter', system-ui, sans-serif; }
+        .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .score-gauge { font-size: 2.5rem; font-weight: 800; }
+        .bg-ai-high { background-color: #ffd8d8; border-bottom: 2px solid #dc3545; }
+        .bg-ai-uncertain { background-color: #fff3cd; border-bottom: 2px solid #ffc107; }
+        .bg-human { background-color: #d1e7dd; border-bottom: 2px solid #198754; }
+        .highlighted-text-box { font-size: 1.05rem; line-height: 1.8; padding: 20px; background: #ffffff; border-radius: 8px; border: 1px solid #e0e0e0; min-height: 250px; }
+        .metric-badge { font-size: 0.9rem; padding: 6px 12px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+<div class="container py-4">
+    <header class="pb-3 mb-4 border-bottom d-flex justify-content-between align-items-center">
+        <h3 class="fw-bold text-dark">AI Detection & Plagiarism Suite</h3>
+        <span class="badge bg-dark">ZeroGPT & Grammarly Engine v2.0</span>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold mb-3">Input Document</h5>
+                <textarea id="inputText" class="form-control mb-3" rows="12" placeholder="Paste text here (minimum 100 words recommended)..."></textarea>
+                <button id="analyzeBtn" class="btn btn-primary btn-lg w-100 fw-bold" onclick="runAnalysis()">
+                    Analyze Document
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="card card-custom p-3 text-center">
+                        <small class="text-muted fw-bold">AI GENERATED</small>
+                        <div id="aiScore" class="score-gauge text-danger">0%</div>
+                        <span id="aiLabel" class="metric-badge bg-secondary text-white">Pending Analysis</span>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card card-custom p-3 text-center">
+                        <small class="text-muted fw-bold">PLAGIARISM MATCH</small>
+                        <div id="plagScore" class="score-gauge text-warning">0%</div>
+                        <span id="plagLabel" class="metric-badge bg-secondary text-white">Pending Analysis</span>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card card-custom p-3 text-center">
+                        <small class="text-muted fw-bold">PERPLEXITY</small>
+                        <div id="perplexityScore" class="fs-2 fw-bold text-dark">0.0</div>
+                        <small class="text-muted">Burstiness: <span id="burstinessScore">0.0</span></small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card card-custom p-3 text-center">
+                        <small class="text-muted fw-bold">READABILITY (GRADE)</small>
+                        <div id="gradeScore" class="fs-2 fw-bold text-dark">0.0</div>
+                        <small class="text-muted">Ease: <span id="easeScore">0</span>/100</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card card-custom p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold">Interactive Sentence Highlight Report</h5>
+                    <div>
+                        <span class="badge bg-danger me-2">AI-Generated</span>
+                        <span class="badge bg-warning text-dark me-2">Uncertain / Paraphrased</span>
+                        <span class="badge bg-success">Human</span>
+                    </div>
+                </div>
+                <div id="highlightedOutput" class="highlighted-text-box">
+                    <em class="text-muted">Analyzed sentence breakdown will appear here...</em>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card card-custom p-4">
+                <h5 class="fw-bold mb-3">Matched Plagiarism Sources</h5>
+                <div id="plagiarismSourcesList" class="list-group">
+                    <div class="list-group-item text-muted">No external source matches found.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function runAnalysis() {
+    const text = document.getElementById('inputText').value;
+    const btn = document.getElementById('analyzeBtn');
+    
+    if (!text.trim()) {
+        alert("Please enter text to analyze.");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> Analyzing Document...`;
+
+    try {
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text })
+        });
+        const data = await response.json();
+
+        document.getElementById('aiScore').innerText = data.overall_ai_score + '%';
+        document.getElementById('plagScore').innerText = data.plagiarism.overall_plagiarism_score + '%';
+        document.getElementById('perplexityScore').innerText = data.perplexity;
+        document.getElementById('burstinessScore').innerText = data.burstiness;
+        document.getElementById('gradeScore').innerText = data.readability.grade_level;
+        document.getElementById('easeScore').innerText = data.readability.reading_ease;
+
+        const aiBadge = document.getElementById('aiLabel');
+        if (data.overall_ai_score > 65) {
+            aiBadge.className = 'metric-badge bg-danger text-white';
+            aiBadge.innerText = 'Most Likely AI';
+        } else if (data.overall_ai_score > 35) {
+            aiBadge.className = 'metric-badge bg-warning text-dark';
+            aiBadge.innerText = 'Mixed AI & Human';
+        } else {
+            aiBadge.className = 'metric-badge bg-success text-white';
+            aiBadge.innerText = 'Likely Human';
+        }
+
+        let htmlBuffer = "";
+        data.sentence_breakdown.forEach(s => {
+            let cssClass = "bg-human";
+            if (s.label === "ai") cssClass = "bg-ai-high";
+            else if (s.label === "uncertain") cssClass = "bg-ai-uncertain";
+
+            htmlBuffer += `<span class="${cssClass} p-1 m-1 rounded" title="AI Confidence: ${s.ai_probability}%">${s.text}</span> `;
+        });
+        document.getElementById('highlightedOutput').innerHTML = htmlBuffer;
+
+        const plagList = document.getElementById('plagiarismSourcesList');
+        if (data.plagiarism.matches.length === 0) {
+            plagList.innerHTML = `<div class="list-group-item text-muted">No plagiarized sentences or matches detected.</div>`;
+        } else {
+            let plagHtml = "";
+            data.plagiarism.matches.forEach(match => {
+                plagHtml += `
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 text-danger fw-bold">Match Score: ${match.similarity_score}%</h6>
+                            <small class="text-muted">Source: ${match.matched_source}</small>
+                        </div>
+                        <p class="mb-1"><strong>Sentence:</strong> "${match.sentence}"</p>
+                        <small class="text-secondary"><strong>Matched Reference:</strong> ${match.matched_snippet}</small>
+                    </div>`;
+            });
+            plagList.innerHTML = plagHtml;
+        }
+
+    } catch (err) {
+        alert("An error occurred during analysis: " + err);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Analyze Document";
+    }
+}
+</script>
+</body>
+</html>
