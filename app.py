@@ -6,15 +6,26 @@ from plagiarism_detector import HybridPlagiarismDetector
 
 st.set_page_config(page_title="AI & Plagiarism Detector", layout="wide")
 
+MODEL_NAME = "openai-community/roberta-base-openai-detector"
+
 @st.cache_resource
 def load_engine():
-    tokenizer = AutoTokenizer.from_pretrained("Desklib/roberta-base-ai-values")
-    model = AutoModelForSequenceClassification.from_pretrained("Desklib/roberta-base-ai-values")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+    model.eval()
     analytics = TextAnalyticsEngine(model_name="gpt2")
     plagiarism = HybridPlagiarismDetector()
     return tokenizer, model, analytics, plagiarism
 
 tokenizer, model, analytics, plagiarism = load_engine()
+
+# Automatically resolve AI probability index from model metadata
+ai_label_idx = 0
+if hasattr(model.config, 'id2label'):
+    for idx, label in model.config.id2label.items():
+        if 'fake' in label.lower() or 'ai' in label.lower():
+            ai_label_idx = idx
+            break
 
 st.title("AI Detection & Plagiarism Suite")
 st.caption("ZeroGPT & Grammarly Inspired Multi-Signal Analytics Engine")
@@ -36,7 +47,7 @@ if st.button("Analyze Document", type="primary"):
                 with torch.no_grad():
                     outputs = model(**inputs)
                     probs = torch.softmax(outputs.logits, dim=-1)[0]
-                    ai_scores.append(probs[1].item() if probs.shape[0] > 1 else probs[0].item())
+                    ai_scores.append(probs[ai_label_idx].item())
             
             overall_ai = (sum(ai_scores) / len(ai_scores) * 100) if ai_scores else 0
 
