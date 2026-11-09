@@ -7,6 +7,9 @@ from plagiarism_detector import HybridPlagiarismDetector
 
 st.set_page_config(page_title="AI & Plagiarism Detector Suite", layout="wide")
 
+# Google Search Console Verification Tag
+st.markdown('<meta name="google-site-verification" content="PASTE_YOUR_ACTUAL_GOOGLE_KEY_HERE" />', unsafe_allow_html=True)
+
 MODEL_NAME = "openai-community/roberta-base-openai-detector"
 
 @st.cache_resource
