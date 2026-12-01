@@ -36,9 +36,20 @@ def inject_branding(image_path="logo.png"):
     st.markdown(
         f"""
         <style>
+        /* Hide Streamlit top-right menu, GitHub icon, and footer from visitors */
+        [data-testid="stToolbar"] {{
+            visibility: hidden;
+            display: none;
+        }}
+        footer {{
+            visibility: hidden;
+        }}
+        #MainMenu {{
+            visibility: hidden;
+        }}
         .persistent-top-logo {{
             position: fixed;
-            top: 3.4rem;
+            top: 1.2rem;
             right: 1.5rem;
             z-index: 999999;
             width: 52px;
@@ -78,9 +89,6 @@ def inject_branding(image_path="logo.png"):
         """,
         unsafe_allow_html=True
     )
-
-inject_branding("logo.png")
-
 # 3. Sidebar Controls
 with st.sidebar:
     st.header("Suite Controls")
