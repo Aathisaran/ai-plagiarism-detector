@@ -337,12 +337,12 @@ def run_calibrated_ai_analysis(text):
         "latency_ms": latency_ms
     }
 
-# 7. Main Tabs
-tab1, tab2, tab3 = st.tabs([
+# 7. Main Tabs (Clean Visitor UI)
+tab1, tab2 = st.tabs([
     "🤖 AI Content Detector",
-    "🔍 Plagiarism & Web Checker",
-    "🛠️ Technical Diagnostics & Support"
+    "🔍 Plagiarism & Web Checker"
 ])
+
 
 with tab1:
     col_in, col_up = st.columns([3, 1])
